@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Keno</title>
+
+  <style>
+    :root {
+      --bg: #0d0f14;
+      --bg-soft: #121620;
+      --panel: #171b22;
+      --panel-soft: #202632;
+      --border: #3a4150;
+      --text: #f2efe7;
+      --muted: #a8adba;
+      --gold: #d6b36a;
+      --gold-soft: #f0d891;
+      --teal: #5fb7ad;
+      --teal-soft: #9de0d8;
+      --danger: #b86b6b;
+      --shadow: rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, Helvetica, sans-serif;
+      background:
+        radial-gradient(circle at top, rgba(214, 179, 106, 0.16), transparent 35%),
+        radial-gradient(circle at bottom right, rgba(95, 183, 173, 0.14), transparent 30%),
+        var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 32px 16px;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 980px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .logo {
+      width: 52px;
+      height: 52px;
+      border: 2px solid var(--gold);
+      border-radius: 14px;
+      position: relative;
+      background: linear-gradient(180deg, #161b24, #0d0f14);
+      box-shadow: 0 0 24px rgba(214, 179, 106, 0.22);
+    }
+
+    .logo::before {
+      content: "";
+      position: absolute;
+      left: 13px;
+      right: 13px;
+      top: 11px;
+      bottom: 9px;
+      border: 2px solid var(--gold);
+      border-radius: 8px;
+    }
+
+    .logo::after {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 20px;
+      left: 50%;
+      top: 19px;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, var(--gold-soft), var(--gold));
+      border-radius: 50% 50% 45% 45%;
+      box-shadow: 0 0 14px rgba(240, 216, 145, 0.8);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+      text-shadow: 0 3px 14px var(--shadow);
+    }
+
+    .subtitle {
+      text-align: center;
+      color: var(--muted);
+      margin-top: -12px;
+      margin-bottom: 28px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-size: 0.82rem;
+    }
+
+    .ticket-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+
+    .ticket {
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.03), transparent),
+        var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: 0 18px 45px var(--shadow);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .ticket::before,
+    .ticket::after {
+      content: "";
+      position: absolute;
+      top: 88px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      z-index: 2;
+    }
+
+    .ticket::before {
+      left: -13px;
+    }
+
+    .ticket::after {
+      right: -13px;
+    }
+
+    .ticket-header {
+      padding: 22px 22px 18px;
+      border-bottom: 1px dashed var(--border);
+      background: var(--panel-soft);
+    }
+
+    .ticket-title {
+      font-size: 1.35rem;
+      color: var(--gold-soft);
+      margin: 0 0 6px;
+      letter-spacing: 0.04em;
+    }
+
+    .ticket-subtitle {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .ticket-body {
+      padding: 22px;
+    }
+
+    .row {
+      margin-bottom: 18px;
+    }
+
+    .label {
+      color: var(--muted);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 7px;
+    }
+
+    .value {
+      font-size: 1.1rem;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .numbers {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ball {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #10141d;
+      border: 1px solid var(--gold);
+      color: var(--gold-soft);
+      font-weight: 700;
+      box-shadow: inset 0 0 10px rgba(214, 179, 106, 0.15);
+    }
+
+    .ball.matched {
+      background: linear-gradient(180deg, var(--gold-soft), var(--gold));
+      color: #17110a;
+      border-color: var(--gold-soft);
+      box-shadow: 0 0 18px rgba(240, 216, 145, 0.35);
+    }
+
+    .ball.drawn {
+      border-color: var(--teal);
+      color: var(--teal-soft);
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 12px;
+      border-radius: 999px;
+      background: rgba(95, 183, 173, 0.12);
+      border: 1px solid rgba(95, 183, 173, 0.5);
+      color: var(--teal-soft);
+      font-weight: 700;
+    }
+
+    .status.pending {
+      background: rgba(214, 179, 106, 0.1);
+      border-color: rgba(214, 179, 106, 0.5);
+      color: var(--gold-soft);
+    }
+
+    .status.lost {
+      background: rgba(184, 107, 107, 0.12);
+      border-color: rgba(184, 107, 107, 0.5);
+      color: #f0b7b7;
+    }
+
+    .result {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--gold-soft);
+    }
+
+    .footer {
+      text-align: center;
+      color: var(--muted);
+      margin-top: 24px;
+      font-size: 0.82rem;
+    }
+
+    .error {
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 22px;
+      background: var(--panel);
+      border: 1px solid var(--danger);
+      border-radius: 16px;
+      color: #f0b7b7;
+      box-shadow: 0 18px 45px var(--shadow);
+    }
+
+    .error h2 {
+      margin-top: 0;
+      color: #f0b7b7;
+    }
+
+    code {
+      color: var(--gold-soft);
+      word-break: break-all;
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 20px 12px;
+      }
+
+      .brand {
+        flex-direction: column;
+      }
+
+      .ticket-body {
+        padding: 18px;
+      }
+
+      .ball {
+        width: 38px;
+        height: 38px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="page">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"></div>
+      <h1>Keno</h1>
+    </div>
+
+    <p class="subtitle">Round Ticket</p>
+
+    <section id="content"></section>
+
+    <footer class="footer">
+      Keno ticket viewer by Black Lantern.
+    </footer>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+
+    const content = document.getElementById("content");
+
+    function getParam(name) {
+      return params.get(name) || "";
+    }
+
+    function parseNumbers(value) {
+      if (!value) return [];
+
+      return value
+        .split(",")
+        .map(x => parseInt(x.trim(), 10))
+        .filter(n => Number.isInteger(n))
+        .sort((a, b) => a - b);
+    }
+
+    function parseTickets(value) {
+      if (!value) return [];
+
+      return value
+        .split("|")
+        .map(entry => {
+          const parts = entry.split(":");
+
+          if (parts.length !== 2) {
+            return null;
+          }
+
+          const ticketId = parts[0].trim();
+          const numbers = parseNumbers(parts[1]);
+
+          if (!ticketId || numbers.length === 0) {
+            return null;
+          }
+
+          return {
+            id: ticketId,
+            numbers
+          };
+        })
+        .filter(Boolean);
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function renderBalls(numbers, matchedNumbers = [], drawnNumbers = []) {
+      const matchedSet = new Set(matchedNumbers);
+      const drawnSet = new Set(drawnNumbers);
+
+      return numbers
+        .map(number => {
+          let classes = "ball";
+
+          if (matchedSet.has(number)) {
+            classes += " matched";
+          } else if (drawnSet.has(number)) {
+            classes += " drawn";
+          }
+
+          return `<span class="${classes}">${number}</span>`;
+        })
+        .join("");
+    }
+
+    function getMatchedNumbers(ticketNumbers, drawnNumbers) {
+      const drawSet = new Set(drawnNumbers);
+      return ticketNumbers.filter(n => drawSet.has(n));
+    }
+
+    function getResultText(matchCount, hasDraw) {
+      if (!hasDraw) {
+        return "Pending draw";
+      }
+
+      if (matchCount >= 5) {
+        return "Jackpot winner";
+      }
+
+      if (matchCount === 4) {
+        return "4 matches";
+      }
+
+      if (matchCount === 3) {
+        return "3 matches";
+      }
+
+      return "No payout";
+    }
+
+    function getStatusClass(matchCount, hasDraw) {
+      if (!hasDraw) {
+        return "status pending";
+      }
+
+      if (matchCount >= 3) {
+        return "status";
+      }
+
+      return "status lost";
+    }
+
+    function renderTicket(player, ticketId, numbers, drawnNumbers) {
+      const hasDraw = drawnNumbers.length > 0;
+      const matchedNumbers = hasDraw ? getMatchedNumbers(numbers, drawnNumbers) : [];
+      const resultText = getResultText(matchedNumbers.length, hasDraw);
+      const statusClass = getStatusClass(matchedNumbers.length, hasDraw);
+
+      const matchedDisplay = matchedNumbers.length > 0
+        ? renderBalls(matchedNumbers, matchedNumbers, drawnNumbers)
+        : `<span class="${hasDraw ? "status lost" : "status pending"}">${hasDraw ? "None" : "Pending"}</span>`;
+
+      const drawnDisplay = hasDraw
+        ? renderBalls(drawnNumbers, matchedNumbers, drawnNumbers)
+        : `<span class="status pending">Draw Pending</span>`;
+
+      return `
+        <article class="ticket">
+          <div class="ticket-header">
+            <h2 class="ticket-title">Ticket #${escapeHtml(ticketId)}</h2>
+            <p class="ticket-subtitle">Keno Round Ticket</p>
+          </div>
+
+          <div class="ticket-body">
+            <div class="row">
+              <div class="label">Player</div>
+              <div class="value">${escapeHtml(player || "Unknown Player")}</div>
+            </div>
+
+            <div class="row">
+              <div class="label">Picked Numbers</div>
+              <div class="numbers">${renderBalls(numbers, matchedNumbers, drawnNumbers)}</div>
+            </div>
+
+            <div class="row">
+              <div class="label">Draw Status</div>
+              <div class="value">${drawnDisplay}</div>
+            </div>
+
+            <div class="row">
+              <div class="label">Matched Numbers</div>
+              <div class="numbers">${matchedDisplay}</div>
+            </div>
+
+            <div class="row">
+              <div class="label">Result</div>
+              <div class="${statusClass}">${escapeHtml(resultText)}</div>
+            </div>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderError() {
+      content.innerHTML = `
+        <div class="error">
+          <h2>Ticket Not Found</h2>
+          <p>This page needs ticket information in the URL.</p>
+          <p>Single ticket example:</p>
+          <p><code>?ticket=1&amp;player=Player%20Name&amp;numbers=1,3,5,7,9</code></p>
+          <p>Bundled ticket example:</p>
+          <p><code>?player=Player%20Name&amp;tickets=1:1,3,5,7,9|2:2,4,6,8,10</code></p>
+        </div>
+      `;
+    }
+
+    function render() {
+      const player = getParam("player");
+      const singleTicketId = getParam("ticket");
+      const singleNumbers = parseNumbers(getParam("numbers"));
+      const bundle = parseTickets(getParam("tickets"));
+      const drawnNumbers = parseNumbers(getParam("draw"));
+
+      let tickets = [];
+
+      if (bundle.length > 0) {
+        tickets = bundle;
+      } else if (singleTicketId && singleNumbers.length > 0) {
+        tickets = [
+          {
+            id: singleTicketId,
+            numbers: singleNumbers
+          }
+        ];
+      }
+
+      if (tickets.length === 0) {
+        renderError();
+        return;
+      }
+
+      content.innerHTML = `
+        <div class="ticket-grid">
+          ${tickets.map(ticket =>
+            renderTicket(player, ticket.id, ticket.numbers, drawnNumbers)
+          ).join("")}
+        </div>
+      `;
+    }
+
+    render();
+  </script>
+</body>
+</html>
